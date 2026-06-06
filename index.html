@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riko POS v1.0</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+
+    <div class="logo">
+        <h2>Riko POS</h2>
+        <span>Premium Edition</span>
+    </div>
+
+    <ul>
+        <li class="active">🏠 Dashboard</li>
+        <li>📦 Produk</li>
+        <li>🛒 Kasir</li>
+        <li>📜 Riwayat</li>
+        <li>📊 Laporan</li>
+    </ul>
+
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+
+    <!-- Header -->
+    <header>
+
+        <div>
+            <h1>Dashboard</h1>
+            <p>Sistem Point Of Sale Modern</p>
+        </div>
+
+        <div class="profile">
+            <span id="tanggal"></span>
+        </div>
+
+    </header>
+
+    <!-- Statistik -->
+    <section class="cards">
+
+        <div class="card">
+            <h3>Total Produk</h3>
+            <h2 id="totalProduk">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Transaksi Hari Ini</h3>
+            <h2 id="totalTransaksi">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Pendapatan</h3>
+            <h2 id="pendapatan">Rp 0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Kasir Aktif</h3>
+            <h2>1</h2>
+        </div>
+
+    </section>
+
+    <!-- Produk -->
+    <section class="panel">
+
+        <h2>Tambah Produk</h2>
+
+        <div class="form-grid">
+
+            <input type="text"
+                   id="namaProduk"
+                   placeholder="Nama Produk">
+
+            <input type="number"
+                   id="hargaProduk"
+                   placeholder="Harga">
+
+            <button onclick="tambahProduk()">
+                Tambah Produk
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- Tabel Produk -->
+    <section class="panel">
+
+        <h2>Daftar Produk</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Harga</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody id="produkTable">
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <!-- Kasir -->
+    <section class="panel">
+
+        <h2>Kasir</h2>
+
+        <div class="cashier-box">
+
+            <select id="pilihProduk">
+
+            </select>
+
+            <input type="number"
+                   id="jumlahProduk"
+                   placeholder="Jumlah">
+
+            <button onclick="tambahKeranjang()">
+                Tambah
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- Keranjang -->
+    <section class="panel">
+
+        <h2>Keranjang</h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Produk</th>
+                    <th>Qty</th>
+                    <th>Harga</th>
+                    <th>Subtotal</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="keranjangTable">
+
+            </tbody>
+
+        </table>
+
+        <div class="summary">
+
+            <h2>
+                Total :
+                <span id="grandTotal">
+                    Rp 0
+                </span>
+            </h2>
+
+            <input type="number"
+                   id="bayar"
+                   placeholder="Jumlah Bayar">
+
+            <button onclick="prosesPembayaran()">
+                Bayar
+            </button>
+
+            <h3>
+                Kembalian :
+                <span id="kembalian">
+                    Rp 0
+                </span>
+            </h3>
+
+        </div>
+
+    </section>
+
+    <!-- Grafik -->
+    <section class="panel">
+
+        <h2>Grafik Penjualan</h2>
+
+        <canvas id="salesChart"></canvas>
+
+    </section>
+
+    <!-- Riwayat -->
+    <section class="panel">
+
+        <h2>Riwayat Transaksi</h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Total</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="riwayatTable">
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#192126;
+    color:#fff;
+    display:flex;
+    min-height:100vh;
+}
+
+/* ====================
+   SIDEBAR
+==================== */
+
+.sidebar{
+    width:260px;
+    background:#11181d;
+    padding:25px;
+    border-right:1px solid rgba(255,255,255,.05);
+    position:fixed;
+    top:0;
+    left:0;
+    bottom:0;
+}
+
+.logo{
+    margin-bottom:40px;
+}
+
+.logo h2{
+    color:#00e5ff;
+    font-size:28px;
+}
+
+.logo span{
+    color:#888;
+    font-size:13px;
+}
+
+.sidebar ul{
+    list-style:none;
+}
+
+.sidebar ul li{
+    padding:15px;
+    margin-bottom:10px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.sidebar ul li:hover{
+    background:#1f2c33;
+}
+
+.sidebar ul li.active{
+    background:#00bcd4;
+    color:white;
+}
+
+/* ====================
+   MAIN CONTENT
+==================== */
+
+.main-content{
+    flex:1;
+    margin-left:260px;
+    padding:30px;
+}
+
+/* ====================
+   HEADER
+==================== */
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+header h1{
+    font-size:32px;
+}
+
+header p{
+    color:#9ca3af;
+}
+
+.profile{
+    background:#1f2c33;
+    padding:12px 20px;
+    border-radius:10px;
+}
+
+/* ====================
+   CARDS
+==================== */
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:#202b31;
+    padding:25px;
+    border-radius:18px;
+    transition:.3s;
+    border:1px solid rgba(255,255,255,.05);
+}
+
+.card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 0 25px rgba(0,229,255,.25);
+}
+
+.card h3{
+    color:#9ca3af;
+    font-size:15px;
+    margin-bottom:10px;
+}
+
+.card h2{
+    color:#00e5ff;
+}
+
+/* ====================
+   PANEL
+==================== */
+
+.panel{
+    background:#202b31;
+    padding:25px;
+    border-radius:18px;
+    margin-bottom:25px;
+    border:1px solid rgba(255,255,255,.05);
+}
+
+.panel h2{
+    margin-bottom:20px;
+    color:#00e5ff;
+}
+
+/* ====================
+   FORM
+==================== */
+
+.form-grid{
+    display:grid;
+    grid-template-columns:2fr 1fr auto;
+    gap:15px;
+}
+
+input,
+select{
+    padding:14px;
+    border:none;
+    outline:none;
+    border-radius:12px;
+    background:#11181d;
+    color:white;
+}
+
+button{
+    border:none;
+    padding:14px 20px;
+    border-radius:12px;
+    cursor:pointer;
+    background:#00bcd4;
+    color:white;
+    font-weight:600;
+    transition:.3s;
+}
+
+button:hover{
+    background:#00e5ff;
+    color:#111;
+}
+
+/* ====================
+   TABLE
+==================== */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table thead{
+    background:#11181d;
+}
+
+table th{
+    padding:15px;
+    text-align:left;
+}
+
+table td{
+    padding:15px;
+    border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+table tr:hover{
+    background:#25333a;
+}
+
+/* ====================
+   CASHIER
+==================== */
+
+.cashier-box{
+    display:grid;
+    grid-template-columns:2fr 1fr auto;
+    gap:15px;
+}
+
+/* ====================
+   SUMMARY
+==================== */
+
+.summary{
+    margin-top:20px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.summary h2{
+    color:#00e5ff;
+}
+
+.summary h3{
+    color:#4ade80;
+}
+
+/* ====================
+   CHART
+==================== */
+
+canvas{
+    width:100% !important;
+    max-height:400px;
+}
+
+/* ====================
+   SCROLLBAR
+==================== */
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-track{
+    background:#11181d;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#00bcd4;
+    border-radius:20px;
+}
+
+/* ====================
+   RESPONSIVE
+==================== */
+
+@media(max-width:900px){
+
+    .sidebar{
+        width:100%;
+        height:auto;
+        position:relative;
+    }
+
+    .main-content{
+        margin-left:0;
+    }
+
+    body{
+        flex-direction:column;
+    }
+
+    .form-grid,
+    .cashier-box{
+        grid-template-columns:1fr;
+    }
+
+    header{
+        flex-direction:column;
+        gap:15px;
+        align-items:flex-start;
+    }
+
+}
+
+// =============================
+// RIKO POS v1.0
+// =============================
+
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+let cart = [];
+
+let salesChart;
+
+// =============================
+// INIT
+// =============================
+document.addEventListener("DOMContentLoaded", () => {
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    renderProducts();
+    renderProductOptions();
+    renderTransactions();
+    updateDashboard();
+    initChart();
+});
+
+// =============================
+// DATE TIME
+// =============================
+function updateDateTime() {
+    const el = document.getElementById("tanggal");
+
+    if (!el) return;
+
+    const now = new Date();
+
+    el.textContent = now.toLocaleString("id-ID", {
+        dateStyle: "full",
+        timeStyle: "medium"
+    });
+}
+
+// =============================
+// SAVE DATA
+// =============================
+function saveProducts() {
+    localStorage.setItem("products", JSON.stringify(products));
+}
+
+function saveTransactions() {
+    localStorage.setItem(
+        "transactions",
+        JSON.stringify(transactions)
+    );
+}
+
+// =============================
+// PRODUCT CRUD
+// =============================
+function tambahProduk() {
+
+    const namaInput =
+        document.getElementById("namaProduk");
+
+    const hargaInput =
+        document.getElementById("hargaProduk");
+
+    const nama = namaInput.value.trim();
+    const harga = Number(hargaInput.value);
+
+    if (!nama || harga <= 0) {
+        alert("Data produk tidak valid!");
+        return;
+    }
+
+    products.push({
+        id: Date.now(),
+        nama,
+        harga
+    });
+
+    saveProducts();
+
+    namaInput.value = "";
+    hargaInput.value = "";
+
+    renderProducts();
+    renderProductOptions();
+    updateDashboard();
+
+    showNotification("Produk berhasil ditambahkan");
+}
+
+function hapusProduk(id) {
+
+    if (!confirm("Hapus produk ini?"))
+        return;
+
+    products = products.filter(
+        p => p.id !== id
+    );
+
+    saveProducts();
+
+    renderProducts();
+    renderProductOptions();
+    updateDashboard();
+
+    showNotification("Produk berhasil dihapus");
+}
+
+function editProduk(id) {
+
+    const produk =
+        products.find(p => p.id === id);
+
+    if (!produk) return;
+
+    const namaBaru =
+        prompt("Nama Produk", produk.nama);
+
+    if (namaBaru === null) return;
+
+    const hargaBaru =
+        prompt("Harga Produk", produk.harga);
+
+    if (hargaBaru === null) return;
+
+    produk.nama = namaBaru;
+    produk.harga = Number(hargaBaru);
+
+    saveProducts();
+
+    renderProducts();
+    renderProductOptions();
+
+    showNotification("Produk berhasil diperbarui");
+}
+
+// =============================
+// SEARCH PRODUCT
+// =============================
+function cariProduk(keyword) {
+
+    keyword = keyword.toLowerCase();
+
+    return products.filter(p =>
+        p.nama.toLowerCase().includes(keyword)
+    );
+}
+
+// =============================
+// RENDER PRODUCT TABLE
+// =============================
+function renderProducts() {
+
+    const table =
+        document.getElementById("produkTable");
+
+    if (!table) return;
+
+    if (products.length === 0) {
+
+        table.innerHTML = `
+        <tr>
+            <td colspan="3">
+                Belum ada produk
+            </td>
+        </tr>
+        `;
+
+        return;
+    }
+
+    table.innerHTML = "";
+
+    products.forEach(produk => {
+
+        table.innerHTML += `
+        <tr>
+            <td>${produk.nama}</td>
+            <td>Rp ${produk.harga.toLocaleString()}</td>
+            <td>
+                <button onclick="editProduk(${produk.id})">
+                    Edit
+                </button>
+
+                <button onclick="hapusProduk(${produk.id})">
+                    Hapus
+                </button>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+// =============================
+// SELECT OPTION
+// =============================
+function renderProductOptions() {
+
+    const select =
+        document.getElementById("pilihProduk");
+
+    if (!select) return;
+
+    select.innerHTML = "";
+
+    products.forEach(produk => {
+
+        select.innerHTML += `
+        <option value="${produk.id}">
+            ${produk.nama} - Rp ${produk.harga.toLocaleString()}
+        </option>
+        `;
+    });
+}
+
+// =============================
+// CART
+// =============================
+function tambahKeranjang() {
+
+    const id =
+        Number(
+            document.getElementById(
+                "pilihProduk"
+            ).value
+        );
+
+    const qty =
+        Number(
+            document.getElementById(
+                "jumlahProduk"
+            ).value
+        );
+
+    if (qty <= 0) {
+        alert("Jumlah tidak valid");
+        return;
+    }
+
+    const produk =
+        products.find(p => p.id === id);
+
+    if (!produk) return;
+
+    cart.push({
+        ...produk,
+        qty,
+        subtotal: qty * produk.harga
+    });
+
+    renderCart();
+}
+
+function renderCart() {
+
+    const table =
+        document.getElementById(
+            "keranjangTable"
+        );
+
+    if (!table) return;
+
+    if (cart.length === 0) {
+
+        table.innerHTML = `
+        <tr>
+            <td colspan="4">
+                Keranjang kosong
+            </td>
+        </tr>
+        `;
+
+        updateGrandTotal();
+
+        return;
+    }
+
+    table.innerHTML = "";
+
+    cart.forEach(item => {
+
+        table.innerHTML += `
+        <tr>
+            <td>${item.nama}</td>
+            <td>${item.qty}</td>
+            <td>Rp ${item.harga.toLocaleString()}</td>
+            <td>Rp ${item.subtotal.toLocaleString()}</td>
+        </tr>
+        `;
+    });
+
+    updateGrandTotal();
+}
+
+function getGrandTotal() {
+
+    return cart.reduce(
+        (total, item) =>
+            total + item.subtotal,
+        0
+    );
+}
+
+function updateGrandTotal() {
+
+    const total = getGrandTotal();
+
+    const el =
+        document.getElementById(
+            "grandTotal"
+        );
+
+    if (!el) return;
+
+    el.textContent =
+        "Rp " +
+        total.toLocaleString();
+}
+
+// =============================
+// PAYMENT
+// =============================
+function prosesPembayaran() {
+
+    const bayar =
+        Number(
+            document.getElementById(
+                "bayar"
+            ).value
+        );
+
+    const total =
+        getGrandTotal();
+
+    if (cart.length === 0) {
+
+        alert("Keranjang kosong");
+
+        return;
+    }
+
+    if (bayar < total) {
+
+        alert("Uang tidak cukup");
+
+        return;
+    }
+
+    const kembali =
+        bayar - total;
+
+    document.getElementById(
+        "kembalian"
+    ).textContent =
+        "Rp " +
+        kembali.toLocaleString();
+
+    const transaksi = {
+        id: "TRX-" + Date.now(),
+        tanggal:
+            new Date().toLocaleString(),
+        total,
+        bayar,
+        kembali,
+        items: cart
+    };
+
+    transactions.push(transaksi);
+
+    saveTransactions();
+
+    printReceipt(transaksi);
+
+    cart = [];
+
+    renderCart();
+    renderTransactions();
+    updateDashboard();
+    updateChart();
+
+    showNotification(
+        "Transaksi berhasil"
+    );
+}
+
+// =============================
+// TRANSACTION TABLE
+// =============================
+function renderTransactions() {
+
+    const table =
+        document.getElementById(
+            "riwayatTable"
+        );
+
+    if (!table) return;
+
+    if (transactions.length === 0) {
+
+        table.innerHTML = `
+        <tr>
+            <td colspan="2">
+                Belum ada transaksi
+            </td>
+        </tr>
+        `;
+
+        return;
+    }
+
+    table.innerHTML = "";
+
+    transactions.forEach(trx => {
+
+        table.innerHTML += `
+        <tr>
+            <td>${trx.tanggal}</td>
+            <td>
+                Rp ${trx.total.toLocaleString()}
+            </td>
+        </tr>
+        `;
+    });
+}
+
+// =============================
+// DASHBOARD
+// =============================
+function updateDashboard() {
+
+    const totalProduk =
+        products.length;
+
+    const totalTransaksi =
+        transactions.length;
+
+    const pendapatan =
+        transactions.reduce(
+            (sum, trx) =>
+                sum + trx.total,
+            0
+        );
+
+    document.getElementById(
+        "totalProduk"
+    ).textContent =
+        totalProduk;
+
+    document.getElementById(
+        "totalTransaksi"
+    ).textContent =
+        totalTransaksi;
+
+    document.getElementById(
+        "pendapatan"
+    ).textContent =
+        "Rp " +
+        pendapatan.toLocaleString();
+}
+
+// =============================
+// CHART JS
+// =============================
+function initChart() {
+
+    const canvas =
+        document.getElementById(
+            "salesChart"
+        );
+
+    if (!canvas) return;
+
+    salesChart = new Chart(
+        canvas,
+        {
+            type: "bar",
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "Penjualan",
+                    data: []
+                }]
+            }
+        }
+    );
+
+    updateChart();
+}
+
+function updateChart() {
+
+    if (!salesChart) return;
+
+    salesChart.data.labels =
+        transactions.map(
+            t => t.id
+        );
+
+    salesChart.data.datasets[0].data =
+        transactions.map(
+            t => t.total
+        );
+
+    salesChart.update();
+}
+
+// =============================
+// RECEIPT
+// =============================
+function printReceipt(trx) {
+
+    let isi = `
+    <h2>RIKO POS</h2>
+    <hr>
+    <p>${trx.id}</p>
+    <p>${trx.tanggal}</p>
+    <hr>
+    `;
+
+    trx.items.forEach(item => {
+
+        isi += `
+        <p>
+        ${item.nama}
+        x${item.qty}
+        =
+        Rp ${item.subtotal.toLocaleString()}
+        </p>
+        `;
+    });
+
+    isi += `
+    <hr>
+    <p>Total : Rp ${trx.total.toLocaleString()}</p>
+    <p>Bayar : Rp ${trx.bayar.toLocaleString()}</p>
+    <p>Kembali : Rp ${trx.kembali.toLocaleString()}</p>
+    <hr>
+    <h3>Terima Kasih</h3>
+    `;
+
+    const win =
+        window.open(
+            "",
+            "",
+            "width=400,height=600"
+        );
+
+    win.document.write(isi);
+
+    win.print();
+}
+
+// =============================
+// RESET DATA
+// =============================
+function resetData() {
+
+    if (
+        !confirm(
+            "Hapus seluruh data?"
+        )
+    ) return;
+
+    localStorage.clear();
+
+    location.reload();
+}
+
+// =============================
+// NOTIFICATION
+// =============================
+function showNotification(msg) {
+
+    const notif =
+        document.createElement("div");
+
+    notif.textContent = msg;
+
+    notif.style.position = "fixed";
+    notif.style.top = "20px";
+    notif.style.right = "20px";
+    notif.style.padding = "15px";
+    notif.style.background = "#00e5ff";
+    notif.style.color = "#000";
+    notif.style.borderRadius = "10px";
+    notif.style.zIndex = "9999";
+
+    document.body.appendChild(
+        notif
+    );
+
+    setTimeout(() => {
+        notif.remove();
+    }, 3000);
+}
